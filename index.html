@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard Serah Terima CS · Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: -1;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 30px 20px;
+            color: #ffffff;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            margin-bottom: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 215, 0, 0.3);
+        }
+
+        .card-header {
+            padding: 22px 30px;
+            background: rgba(10, 20, 35, 0.7);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            100% { left: 100%; }
+        }
+
+        .card-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFD966, #FFA500, #FF6B6B);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .shift-selector {
+            display: flex;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+        }
+
+        .shift-btn {
+            padding: 8px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 0.9rem;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .shift-btn.active {
+            background: linear-gradient(135deg, #FFD966, #FFA500);
+            color: #1e2a3e;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .shift-btn:hover:not(.active) {
+            background: rgba(255, 215, 0, 0.3);
+            color: white;
+        }
+
+        .card-body {
+            padding: 28px 32px;
+        }
+
+        /* Info Header dengan efek neon */
+        .info-header {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            padding: 20px 24px;
+            border-radius: 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 215, 0, 0.3);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 700;
+            min-width: 130px;
+            color: #FFD966;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .info-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .info-input:focus {
+            outline: none;
+            border-color: #FFD966;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .shift-value {
+            flex: 1;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #FFD966;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            text-shadow: 0 0 3px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Task Grid dengan efek gradient border */
+        .tasks-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-row::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .task-row:hover::before {
+            transform: translateX(100%);
+        }
+
+        .task-row:hover {
+            border-color: #FFD966;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 2;
+            min-width: 240px;
+        }
+
+        .task-emoji-btn {
+            font-size: 1.9rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .task-emoji-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .task-text {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #ffffff;
+        }
+
+        /* Additional Section */
+        .additional-section {
+            margin-top: 32px;
+            border-top: 2px dashed rgba(255, 215, 0, 0.5);
+            padding-top: 28px;
+        }
+
+        .add-issue {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .issue-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .issue-input-group textarea {
+            flex: 3;
+            padding: 14px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            font-size: 0.9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 90px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .issue-input-group textarea:focus {
+            outline: none;
+            border-color: #FFD966;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #FFD966, #FFA500);
+            color: #1e2a3e;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .issues-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .issue-item {
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(4px);
+            border-left: 5px solid #FFD966;
+            padding: 14px 20px;
+            border-radius: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .issue-text {
+            font-size: 0.9rem;
+            color: #ffffff;
+            white-space: pre-wrap;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .delete-issue {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffaaaa;
+            padding: 6px 16px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            border-radius: 30px;
+            box-shadow: none;
+        }
+
+        .delete-issue:hover {
+            background: rgba(255, 100, 100, 0.5);
+            color: white;
+            transform: translateY(0);
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 28px;
+        }
+
+        .preview-area {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 28px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+        }
+
+        .preview-header {
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            color: #FFD966;
+        }
+
+        .copy-output {
+            background: rgba(0, 0, 0, 0.6);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 20px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 420px;
+            overflow-y: auto;
+            line-height: 1.5;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FFD966, #FFA500);
+            color: #1e2a3e;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .card-body {
+                padding: 20px;
+            }
+            .shift-btn {
+                padding: 6px 16px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background MP4 -->
+    <video class="video-background" autoplay loop muted playsinline>
+        <source src="https://videos.pexels.com/video-files/34160577/14482728_1920_1080_30fps.mp4" type="video/mp4">
+        <!-- Fallback jika video tidak bisa di-load, gunakan gradient -->
+    </video>
+    <div class="overlay"></div>
+
+<div class="dashboard-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 DASHBOARD SERAH TERIMA CS</h2>
+            <div class="shift-selector">
+                <button id="shiftPagi" class="shift-btn active">🌅 PAGI</button>
+                <button id="shiftSore" class="shift-btn">🌇 SORE</button>
+                <button id="shiftMalam" class="shift-btn">🌙 MALAM</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Header yang bisa diedit -->
+            <div class="info-header">
+                <div class="info-row">
+                    <span class="info-label">👤 Nama CS :</span>
+                    <input type="text" id="csNameInput" class="info-input" value="Haris" placeholder="Nama CS">
+                </div>
+                <div class="info-row">
+                    <span class="info-label">📢 Serah terima :</span>
+                    <span id="shiftTextDisplay" class="shift-value">Serah terima CS PAGI</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🔗 LINK&YT AMAN :</span>
+                    <input type="text" id="linkInput" class="info-input" value="https://sleekshot.app/v/QIRS7bNrvhgE" placeholder="Link URL">
+                </div>
+                <div style="font-size:0.7rem; color:#FFD966; margin-top:8px; text-align:right;">
+                    💡 Klik PAGI/SORE/MALAM untuk mengubah teks serah terima | Nama & Link bisa diedit langsung
+                </div>
+            </div>
+
+            <!-- Daftar Task Wajib -->
+            <div class="tasks-grid" id="tasksContainer"></div>
+
+            <!-- Bagian tambahan kendala -->
+            <div class="additional-section">
+                <div class="add-issue">
+                    <div class="issue-input-group">
+                        <textarea id="newIssueInput" rows="2" placeholder="✏️ Tambah kendala / info / maintenance / apk aman&#10;Contoh:&#10;🔹 Nama Permainan Dan Logo Tidak Sesuai...&#10;> APK AMAN&#10;Informasi Maintenance: 31 Maret 2026"></textarea>
+                        <button id="addIssueBtn" class="primary">➕ Tambahkan</button>
+                    </div>
+                </div>
+                <div id="customIssuesList" class="issues-list"></div>
+            </div>
+
+            <div class="action-bar">
+                <button id="resetAllTasksBtn" style="background:rgba(100,100,100,0.8); color:white;">⟳ Reset Status</button>
+                <button id="copyReportBtn">📋 COPY LAPORAN</button>
+            </div>
+
+            <div class="preview-area">
+                <div class="preview-header">
+                    <span>📄 HASIL AKHIR (siap copy)</span>
+                </div>
+                <div id="finalReportPreview" class="copy-output">Memuat...</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toastMessage" class="toast-msg">✅ Tersalin!</div>
+
+<script>
+    // 12 Task Wajib
+    const MASTER_TASKS = [
+        { id: "wa_prediksi", label: "Channel WA Prediksi pasaran besar setiap hari 1x", defaultStatus: true },
+        { id: "syair_prediksi", label: "Syair / Prediksi", defaultStatus: true },
+        { id: "link_alternatif", label: "Link Alternatif Seminggu 1x", defaultStatus: true },
+        { id: "wordpress_syair", label: "Wordpress Syair", defaultStatus: true },
+        { id: "menang_30jt_1x", label: "Kemenangan Besar diatas 30Jt 1x", defaultStatus: false },
+        { id: "menang_30jt_2x", label: "Kemenangan Besar diatas 30Jt 2x", defaultStatus: false },
+        { id: "fb_posting", label: "Facebook Posting Mingguan (Selasa & Jumat)", defaultStatus: false },
+        { id: "maintenance", label: "Maintenance", defaultStatus: false },
+        { id: "perubahan_jadwal", label: "Perubahan Jadwal Pasaran", defaultStatus: false },
+        { id: "posting_rutin", label: "Posting Mingguan rutin (Selasa & Jumat)", defaultStatus: false },
+        { id: "info_telat_result", label: "Info Penting Keterlambatan Result", defaultStatus: false },
+        { id: "wordpress_menang80", label: "Wordpress Kemenangan besar di atas 80jt*", defaultStatus: false }
+    ];
+
+    let tasksStatus = new Map();
+    let customNotes = [];
+    let currentShift = "PAGI";
+
+    function initTasks() {
+        MASTER_TASKS.forEach(task => {
+            tasksStatus.set(task.id, task.defaultStatus);
+        });
+    }
+
+    function renderTasks() {
+        const container = document.getElementById('tasksContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        MASTER_TASKS.forEach(task => {
+            const isChecked = tasksStatus.get(task.id);
+            const emoji = isChecked ? '✅' : '❌';
+            const row = document.createElement('div');
+            row.className = 'task-row';
+            row.innerHTML = `
+                <div class="task-info">
+                    <button class="task-emoji-btn" data-id="${task.id}">${emoji}</button>
+                    <span class="task-text">${escapeHtml(task.label)}</span>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+
+        document.querySelectorAll('.task-emoji-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.getAttribute('data-id');
+                if (id && tasksStatus.has(id)) {
+                    const newStatus = !tasksStatus.get(id);
+                    tasksStatus.set(id, newStatus);
+                    renderTasks();
+                    updatePreview();
+                }
+            });
+        });
+    }
+
+    function renderCustomNotes() {
+        const container = document.getElementById('customIssuesList');
+        if (!container) return;
+        if (customNotes.length === 0) {
+            container.innerHTML = `<div style="padding: 16px; text-align: center; background: rgba(0,0,0,0.3); border-radius: 20px; color: #FFD966;">📝 Belum ada kendala. Gunakan form di atas.</div>`;
+            return;
+        }
+        container.innerHTML = '';
+        customNotes.forEach((note, index) => {
+            const noteDiv = document.createElement('div');
+            noteDiv.className = 'issue-item';
+            noteDiv.innerHTML = `
+                <span class="issue-text">📌 ${escapeHtml(note)}</span>
+                <button class="delete-issue" data-idx="${index}">🗑️ Hapus</button>
+            `;
+            container.appendChild(noteDiv);
+        });
+
+        document.querySelectorAll('.delete-issue').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = btn.getAttribute('data-idx');
+                if (idx !== null) {
+                    customNotes.splice(parseInt(idx), 1);
+                    renderCustomNotes();
+                    updatePreview();
+                }
+            });
+        });
+    }
+
+    function addCustomNote() {
+        const textarea = document.getElementById('newIssueInput');
+        let raw = textarea.value;
+        if (!raw.trim()) {
+            showToast("⚠️ Tuliskan kendala terlebih dahulu", 1500);
+            return;
+        }
+        const lines = raw.split(/\r?\n/).filter(line => line.trim().length > 0);
+        for (let line of lines) {
+            customNotes.push(line.trim());
+        }
+        textarea.value = "";
+        renderCustomNotes();
+        updatePreview();
+        showToast(`✓ ${lines.length} item ditambahkan`, 1500);
+    }
+
+    function resetAllTasks() {
+        MASTER_TASKS.forEach(task => {
+            tasksStatus.set(task.id, task.defaultStatus);
+        });
+        renderTasks();
+        updatePreview();
+        showToast("⟳ Status task direset", 1500);
+    }
+
+    function setShift(shift) {
+        currentShift = shift;
+        let shiftText = "";
+        if (shift === "PAGI") shiftText = "Serah terima CS PAGI";
+        else if (shift === "SORE") shiftText = "Serah terima CS SORE";
+        else shiftText = "Serah terima CS MALAM";
+        
+        document.getElementById('shiftTextDisplay').innerHTML = shiftText;
+        
+        const btnPagi = document.getElementById('shiftPagi');
+        const btnSore = document.getElementById('shiftSore');
+        const btnMalam = document.getElementById('shiftMalam');
+        
+        btnPagi.classList.remove('active');
+        btnSore.classList.remove('active');
+        btnMalam.classList.remove('active');
+        
+        if (shift === "PAGI") btnPagi.classList.add('active');
+        else if (shift === "SORE") btnSore.classList.add('active');
+        else btnMalam.classList.add('active');
+        
+        updatePreview();
+    }
+
+    function getHeaderValues() {
+        let csName = document.getElementById('csNameInput')?.value;
+        let link = document.getElementById('linkInput')?.value;
+        
+        let shiftText = "";
+        if (currentShift === "PAGI") shiftText = "Serah terima CS PAGI";
+        else if (currentShift === "SORE") shiftText = "Serah terima CS SORE";
+        else shiftText = "Serah terima CS MALAM";
+        
+        return {
+            csName: csName === "" ? "" : csName,
+            shift: shiftText,
+            link: link === "" ? "" : link
+        };
+    }
+
+    function generateReport() {
+        let lines = [];
+        const header = getHeaderValues();
+        
+        lines.push(`Nama CS: ${header.csName}`);
+        lines.push(header.shift);
+        lines.push(`LINK&YT AMAN : ${header.link}`);
+        lines.push("");
+        
+        MASTER_TASKS.forEach(task => {
+            const statusEmoji = tasksStatus.get(task.id) ? "✅" : "❌";
+            lines.push(`${statusEmoji} ${task.label}`);
+        });
+        
+        if (customNotes.length > 0) {
+            lines.push("");
+            lines.push("📌 INFO / KENDALA TAMBAHAN :");
+            customNotes.forEach(note => {
+                lines.push(note);
+            });
+        }
+        
+        return lines.join("\n");
+    }
+
+    function updatePreview() {
+        const previewDiv = document.getElementById('finalReportPreview');
+        if (previewDiv) {
+            previewDiv.innerText = generateReport();
+        }
+    }
+
+    async function copyReport() {
+        const textToCopy = generateReport();
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            showToast("📋 Laporan berhasil disalin!", 1800);
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast("📋 Laporan tersalin", 1500);
+        }
+    }
+
+    function showToast(msg, duration) {
+        const toast = document.getElementById('toastMessage');
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+        }, duration);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function bindHeaderEvents() {
+        const csInput = document.getElementById('csNameInput');
+        const linkInput = document.getElementById('linkInput');
+        
+        if (csInput) {
+            csInput.addEventListener('input', () => updatePreview());
+            csInput.addEventListener('change', () => updatePreview());
+        }
+        if (linkInput) {
+            linkInput.addEventListener('input', () => updatePreview());
+            linkInput.addEventListener('change', () => updatePreview());
+        }
+    }
+
+    function init() {
+        initTasks();
+        renderTasks();
+        customNotes = [];
+        renderCustomNotes();
+        setShift("PAGI");
+        bindHeaderEvents();
+        
+        document.getElementById('shiftPagi').addEventListener('click', () => setShift("PAGI"));
+        document.getElementById('shiftSore').addEventListener('click', () => setShift("SORE"));
+        document.getElementById('shiftMalam').addEventListener('click', () => setShift("MALAM"));
+        document.getElementById('addIssueBtn').addEventListener('click', addCustomNote);
+        document.getElementById('resetAllTasksBtn').addEventListener('click', resetAllTasks);
+        document.getElementById('copyReportBtn').addEventListener('click', copyReport);
+    }
+
+    init();
+</script>
+</body>
+</html>
